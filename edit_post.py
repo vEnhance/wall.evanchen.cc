@@ -31,15 +31,14 @@ def find_most_recent_file() -> tuple[Path, int]:
     return best_path, best_num
 
 
-def parse_post(filepath: Path) -> tuple[str, str]:
+def parse_post(filepath: Path) -> str:
     """Return (header_block, body) where header_block includes the +++ delimiters."""
     text = filepath.read_text()
     # TOML front matter: +++\n...\n+++\n
     match = re.match(r"^(\+\+\+\n.*?\n\+\+\+\n)", text, re.DOTALL)
     assert match, f"Could not parse front matter in {filepath}"
-    header = match.group(1)
     body = text[match.end() :]
-    return header, body
+    return body
 
 
 def launch_editor(filepath: Path):
@@ -54,15 +53,9 @@ def main():
     filepath, post_num = find_most_recent_file()
     print(f"Editing post #{post_num}: {filepath}")
 
-    _, body_before = parse_post(filepath)
-
+    parse_post(filepath)
     launch_editor(filepath)
-
-    _, body_after = parse_post(filepath)
-
-    if body_after == body_before:
-        print("No changes detected, skipping latest.json update.")
-        sys.exit(0)
+    body_after = parse_post(filepath)
 
     try:
         with open("latest.json") as f:
